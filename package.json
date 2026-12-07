@@ -1,34 +1,61 @@
 {
   "name": "@3fv/deferred",
   "version": "1.2.17",
-  "packageManager": "pnpm@12.15.0",
+  "packageManager": "pnpm@12.26.0",
   "description": "A reusable deferred",
   "scripts": {
     "build": "node ./scripts/build.mjs",
-    "build:watch": "pnpm run build --watch",
-    "test": "jest",
-    "test:watch": "jest --watch",
-    "preversion": "pnpm build && pnpm test",
-    "release": "gh workflow run release.yml --ref master -f bump=patch"
+    "build:watch": "node ./scripts/build.mjs --watch",
+    "clean": "node ./scripts/standard/clean.mjs",
+    "generate": "node ./scripts/standard/generate.mjs",
+    "typecheck": "tsc -b && tsc -p tests/tsconfig.json",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "run-s clean build generate test:jest",
+    "test:jest": "NODE_OPTIONS=--experimental-vm-modules jest",
+    "test:coverage": "run-s clean build generate test:jest:coverage test:jest:other",
+    "test:jest:coverage": "NODE_OPTIONS=--experimental-vm-modules jest --coverage --selectProjects unit",
+    "test:jest:other": "NODE_OPTIONS=--experimental-vm-modules jest --selectProjects esm lint standard",
+    "test:watch": "NODE_OPTIONS=--experimental-vm-modules jest --watch",
+    "dev": "run-p build:watch test:watch",
+    "pack:check": "node ./scripts/standard/pack-check.mjs",
+    "api:snapshot": "node ./scripts/standard/api.mjs snapshot",
+    "api:check": "node ./scripts/standard/api.mjs check",
+    "lockfile:registry": "LINK_SIBLING_PACKAGES=0 pnpm install --lockfile-only",
+    "lockfile:verify": "node ./scripts/standard/check-lockfile-links.mjs",
+    "standard:sync": "node ./scripts/standard/sync.mjs",
+    "standard:verify": "node ./scripts/standard/verify.mjs",
+    "standard:verify-siblings": "node ./scripts/standard/verify-siblings.mjs",
+    "check": "run-s format:check lint clean build generate typecheck test:jest:coverage test:jest:other pack:check standard:verify api:check",
+    "release": "gh workflow run release.yml --ref master -f bump=patch",
+    "release:minor": "gh workflow run release.yml --ref master -f bump=minor",
+    "release:major": "gh workflow run release.yml --ref master -f bump=major"
   },
   "publishConfig": {
     "access": "public"
   },
   "files": [
-    "lib",
-    "!lib/*/test",
-    "!lib/**/*.tsbuildinfo",
+    "lib/cjs",
+    "lib/esm",
     "src",
-    "!src/test",
-    "README.md"
+    "README.md",
+    "CHANGELOG.md"
   ],
   "main": "./lib/cjs/index.js",
-  "module": "./lib/mjs/index.js",
-  "types": "./lib/mjs/index.d.ts",
+  "module": "./lib/esm/index.js",
+  "types": "./lib/cjs/index.d.ts",
   "exports": {
     ".": {
-      "import": "./lib/mjs/index.js",
-      "require": "./lib/cjs/index.js"
+      "import": {
+        "types": "./lib/esm/index.d.ts",
+        "default": "./lib/esm/index.js"
+      },
+      "require": {
+        "types": "./lib/cjs/index.d.ts",
+        "default": "./lib/cjs/index.js"
+      }
     }
   },
   "repository": {
@@ -48,22 +75,28 @@
   },
   "homepage": "https://github.com/3fv/deferred#readme",
   "peerDependencies": {
-    "@3fv/guard": "^1",
-    "assert": "^2.0.0"
+    "@3fv/guard": "^2.0.0"
   },
   "devDependencies": {
-    "@3fv/guard": "^1",
-    "@types/jest": "^26.0.24",
-    "@types/lodash": "^4.14.172",
-    "@types/node": "^16.4.12",
-    "@types/shelljs": "^0.8.15",
-    "assert": "^2.0.0",
-    "fs-extra": "^11.4.1",
-    "jest": "^27.0.6",
-    "prettier": "^2.3.2",
-    "shelljs": "^0.8.5",
-    "ts-jest": "^27.0.4",
-    "typescript": "^5.8.3",
-    "zx": "^8.1.4"
+    "@3fv/guard": "^2.0.0",
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@eslint/js": "^10.0.1",
+    "@jest/globals": "^30.5.2",
+    "@swc/core": "^1.16.30",
+    "@swc/jest": "^0.2.39",
+    "@types/lodash": "^4.17.28",
+    "@types/node": "^26.6.11",
+    "@types/shelljs": "^0.10.0",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "jest": "^30.5.2",
+    "jscpd": "^5.4.3",
+    "npm-run-all2": "^9.1.0",
+    "prettier": "^3.10.2",
+    "shelljs": "^0.10.0",
+    "ts-pattern": "^5.9.2",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "zx": "^8.8.5"
   }
 }
