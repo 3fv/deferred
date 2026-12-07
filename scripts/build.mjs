@@ -1,64 +1,35 @@
 #!/usr/bin/env node
+/**
+ * Builds the package with the TypeScript compiler: CommonJS to `lib/cjs` and
+ * ESM to `lib/esm`, each holding a `package.json` that sets its module type.
+ * `--watch` keeps the compiler running and rebuilds on change.
+ */
+import Fs from "node:fs"
+import Path from "node:path"
+import { spawnSync } from "node:child_process"
 
-import { $, argv, fs as Fs, path as Path, echo, usePwsh, which } from "zx"
-// import Path from "path"
-// import Fs from "fs"
-import Sh from "shelljs"
+/** The repository root. */
+const RootPath = Path.resolve(import.meta.dirname, ".."),
+  /** Each output directory and the module type its `package.json` declares. */
+  OutputTypes = { cjs: "commonjs", esm: "module" },
+  /** The compiler's arguments: build the solution, passing `--watch` through. */
+  CompilerArgs = ["-b", "tsconfig.json", ...process.argv.slice(2)]
 
-$.verbose = true
-//usePwsh()
+for (const [name, type] of Object.entries(OutputTypes)) {
+  /** The build output of one module format. */
+  const outputPath = Path.join(RootPath, "lib", name)
 
-const scriptDir = import.meta.dirname
-const rootDir = Path.resolve(scriptDir, "..")
-const libDir = Path.join(rootDir, "lib")
-const cjsDir = Path.join(libDir, "cjs")
-
-const mjsDir = Path.join(libDir, "mjs")
-const cjsJsonFile = Path.join(cjsDir, "package.json")
-const mjsJsonFile = Path.join(mjsDir, "package.json")
-
-const rawArgv = process.argv.slice(2)
-
-echo(`Working directory '${process.cwd()}'`)
-console.log(`process.argv: `, rawArgv)
-console.log(`argv: `, argv)
-
-const die = (msg, exitCode = 1, err = null) => {
-    if (err) {
-        if (typeof err.printStackTrace === "function")
-            err.printStackTrace()
-        else
-            err.toString()
-    }
-
-    echo`ERROR: ${msg}`
-    process.exit(exitCode)
+  Fs.mkdirSync(outputPath, { recursive: true })
+  Fs.writeFileSync(
+    Path.join(outputPath, "package.json"),
+    `${JSON.stringify({ type })}\n`
+  )
 }
 
-const run = (...args) => $`${args}`
-    .catch(err => die(`An error occurred while executing: ${args.join(' ')}: ${err.message}`, 1, err))
+/** The compiler's exit status. */
+const { status } = spawnSync("tsc", CompilerArgs, {
+  cwd: RootPath,
+  stdio: "inherit"
+})
 
-
-
-Sh.mkdir("-p", mjsDir, cjsDir)
-
-const cjsJson = `{
-    "type": "commonjs",
-    "main": "./index.js",
-    "module": "./index.js"
-}`, mjsJson = `{
-    "type": "module",
-    "main": "./index.js",
-    "module": "./index.js"
-}`
-
-Fs.outputFileSync(cjsJsonFile, cjsJson, { encoding: 'utf-8' })
-Fs.outputFileSync(mjsJsonFile, mjsJson, { encoding: 'utf-8' })
-
-const tscArgs = ["-b", "tsconfig.json", ...rawArgv, "--preserveWatchOutput"]
-
-echo`Building with args: ${tscArgs.join(' ')}`
-run("tsc", ...tscArgs)
-
-echo`${libDir} successfully built`
-
+process.exit(status ?? 1)
