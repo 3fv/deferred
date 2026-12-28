@@ -181,7 +181,7 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
-pnpmfileChecksum: sha256-Nxb4SGpgXtRMOeLm0nvEndbBkbwzZSbl6pwmko1w6uY=
+pnpmfileChecksum: sha256-Zj+A0qs6KWRIiqtY82cmXoq9BewilRoVmwXqvAZT/TM=
 
 importers:
 
@@ -189,7 +189,7 @@ importers:
     devDependencies:
       '@3fv/guard':
         specifier: ^2.0.0
-        version: 2.0.0
+        version: 2.0.1
       '@arethetypeswrong/cli':
         specifier: ^0.18.5
         version: 0.18.5
@@ -220,6 +220,9 @@ importers:
       eslint-config-prettier:
         specifier: ^10.1.9
         version: 10.1.9(eslint@10.16.0(supports-color@8.1.1))
+      husky:
+        specifier: ^9.1.7
+        version: 9.1.7
       jest:
         specifier: ^30.5.2
         version: 30.5.2(@types/node@26.6.11)(supports-color@8.1.1)
@@ -250,8 +253,8 @@ importers:
 
 packages:
 
-  '@3fv/guard@2.0.0':
-    resolution: {integrity: sha512-8B0HvRZs9AsKRzsIk1XSm4EZVc2L/PXRTaZ5bHrPoGuZpQweWnhS6diD3u9xzzT3iA0ea6L/rhScqsQNVxNhTw==}
+  '@3fv/guard@2.0.1':
+    resolution: {integrity: sha512-0kgP+Kfx8a420seO3oslItjTEXFaaWTvUsCIXSqwbG7MVcY/ovOV8Om8+KawUM0YNh3YdVA09zs6sWtY2iAkag==}
 
   '@andrewbranch/untar.js@1.0.4':
     resolution: {integrity: sha512-pVXSwPsLuw8IGLo2Di0EaOfsk+ntVvpkk942J/sHYIkwvtKUakEcPh7HBgZ6tuimgzKSEHgCvO4XgQ05DEbwDw==}
@@ -1524,6 +1527,11 @@ packages:
     resolution: {integrity: sha512-B4FFZ6q/T2jhhksgkbEW3HBvWIfDW85snkQgawt07S7J5QXTk6BkNV+0yAeZrM5QpMAdYlocGoljn0sJ/WQkFw==}
     engines: {node: '>=10.17.0'}
 
+  husky@9.1.7:
+    resolution: {integrity: sha512-5gs5ytaNjBrh5Ow3zrvdUUY+0VxIuWVL4i9irt6friV+BqdCfmV11CQTWMiBYWHbXhco+J1kHfTOUkePhCDvMA==}
+    engines: {node: '>=18'}
+    hasBin: true
+
   ignore@5.3.2:
     resolution: {integrity: sha512-hsBTNUqQTDwkWtcdYI2i06Y/nUBEsNEDJKjWdigLvegy8kDuJAS8uRlpkkcQpyEXL0Z/pjDy5HBmMjRCJ2gq+g==}
     engines: {node: '>= 4'}
@@ -2308,7 +2316,7 @@ packages:
 
 snapshots:
 
-  '@3fv/guard@2.0.0':
+  '@3fv/guard@2.0.1':
     dependencies:
       lodash: 4.18.1
 
@@ -3644,6 +3652,8 @@ snapshots:
   html-escaper@2.0.2: {}
 
   human-signals@2.1.0: {}
+
+  husky@9.1.7: {}
 
   ignore@5.3.2: {}
 

@@ -69,7 +69,7 @@ fabric.properties
 
 
 
-# Library standard: build and generated output, coverage and local-only files.
+# Build and generated output, coverage and local-only files.
 /lib/
 /coverage/
 /build/
